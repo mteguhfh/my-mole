@@ -3,8 +3,8 @@
   <h1>My Mole</h1>
   <p><strong>Antarmuka desktop macOS open-source yang modern, ringan, dan intuitif untuk <a href="https://github.com/tw93/Mole">Mole</a> CLI.</strong></p>
   <p>
-    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-5eead4?style=flat-square&logo=github" alt="Release v1.2.0" /></a>
-    <img src="https://img.shields.io/badge/macOS-14%2B-12151a?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
+    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.1-5eead4?style=flat-square&logo=github" alt="Release v1.2.1" /></a>
+    <img src="https://img.shields.io/badge/macOS-13%2B-12151a?style=flat-square&logo=apple&logoColor=white" alt="macOS 13+" />
     <img src="https://img.shields.io/badge/built%20with-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-38bdf8?style=flat-square" alt="Tauri 2 · Rust · React" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-4ade80?style=flat-square" alt="MIT License" /></a>
     <a href="https://mteguhfh.github.io/my-mole/"><img src="https://img.shields.io/badge/showcase-GitHub%20Pages-c084fc?style=flat-square" alt="GitHub Pages" /></a>
@@ -26,7 +26,7 @@
 
 ## ✨ Tampilan Antarmuka
 
-Jelajahi tampilan **My Mole v1.2.0** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, **Startup Apps**, **Port Killer**, **Info Sistem**, dan **kustomisasi metrik Menu Bar**.
+Jelajahi tampilan **My Mole v1.2.1** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, **Startup Apps**, **Port Killer**, **Info Sistem**, dan **kustomisasi metrik Menu Bar**.
 
 <table>
   <tr>
@@ -100,7 +100,7 @@ Menutup jendela utama akan menyembunyikan **My Mole** ke menu bar. Klik kanan ik
 
 ## 🛠️ Persyaratan
 
-- **macOS 14.0+** (Intel `x86_64` atau Apple Silicon `arm64`)
+- **macOS 13.0+** (Intel `x86_64` atau Apple Silicon `arm64`)
 - Binary CLI `mo` lokal di `~/.local/bin/mo` (atau `~/Projects/mole/mole`) dari [mteguhfh/Mole](https://github.com/mteguhfh/Mole) atau [tw93/Mole](https://github.com/tw93/Mole)
 - **Node.js 18+** dan **Rust toolchain** (jika membangun dari source)
 

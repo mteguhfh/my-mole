@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag rilis (contoh: v1.2.0)"
+        description: "Tag rilis (contoh: v1.2.1)"
         required: false
         type: string
 
@@ -17,6 +17,8 @@ permissions:
 jobs:
   build-macos:
     runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -72,6 +74,21 @@ jobs:
             --bundles app,dmg \
             --config '{"build":{"beforeBuildCommand":"npm run build"}}'
 
+      - name: Verify macOS 13 minimum version
+        run: |
+          APP_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos/My Mole.app"
+          APP_BIN="$APP_DIR/Contents/MacOS/mole-gui"
+          MIN_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$APP_DIR/Contents/Info.plist")
+          echo "LSMinimumSystemVersion=$MIN_VERSION"
+          test "$MIN_VERSION" = "13.0"
+          lipo -archs "$APP_BIN"
+          vtool -show-build "$APP_BIN" | tee /tmp/my-mole-vtool.txt
+          grep -E "minos 13\.0" /tmp/my-mole-vtool.txt
+          HELPER="$APP_DIR/Contents/Resources/smc-ctl"
+          lipo -archs "$HELPER"
+          vtool -show-build "$HELPER" | tee /tmp/smc-ctl-vtool.txt
+          grep -E "minos 13\.0" /tmp/smc-ctl-vtool.txt
+
       - name: Prepare release artifacts
         id: artifacts
         env:
@@ -87,6 +104,7 @@ jobs:
 
           cp "$DMG_SRC" "$OUT_DIR/My-Mole-${VERSION}-universal.dmg"
           (cd "$(dirname "$APP_DIR")" && ditto -c -k --sequesterRsrc --keepParent "My Mole.app" "$GITHUB_WORKSPACE/$OUT_DIR/My-Mole-${VERSION}-universal.app.zip")
+          shasum -a 256 "$OUT_DIR"/* | tee "$OUT_DIR/SHA256SUMS.txt"
           ls -lh "$OUT_DIR"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
