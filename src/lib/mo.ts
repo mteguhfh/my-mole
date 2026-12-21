@@ -176,6 +176,7 @@ export type StatusPayload = {
     fan_count: number;
     system_power: number;
     adapter_power: number;
+    battery_power?: number;
   };
   network?: { name: string; rx_rate_mbs: number; tx_rate_mbs: number; ip: string }[];
   network_history?: { rx_history: number[]; tx_history: number[] };
@@ -191,6 +192,41 @@ export type StatusPayload = {
 export type TempsPayload = {
   cpu_temp: number | null;
   gpu_temp: number | null;
+};
+
+export type TempSensor = {
+  key: string;
+  label: string;
+  group: "cpu" | "gpu" | "system" | string;
+  celsius: number;
+};
+
+export type GpuLiveMetric = {
+  id: string;
+  io_class: string;
+  name: string;
+  usage: number | null;
+  temp: number | null;
+  vram_used: number | null;
+  vram_total: number | null;
+  core_clock_mhz: number | null;
+  mem_clock_mhz: number | null;
+  power_w: number | null;
+};
+
+export type LiveProcess = {
+  pid: number;
+  name: string;
+  cpu: number;
+  memory_bytes: number;
+};
+
+export type LiveMetrics = {
+  temps: TempsPayload;
+  sensors: TempSensor[];
+  fans: FanInfo[];
+  gpus: GpuLiveMetric[];
+  top_processes: LiveProcess[];
 };
 
 export type FanInfo = {
@@ -242,6 +278,7 @@ export type AnalyzePayload = {
 
 export const fetchFans = () => invoke<FanInfo[]>("fans");
 export const fetchTemps = () => invoke<TempsPayload>("temps");
+export const fetchLiveMetrics = () => invoke<LiveMetrics>("live_metrics");
 export const controlFan = (mode: "auto" | "cool" | "max" | "percent", percent?: number) =>
   invoke<string>("fan_control", { mode, percent });
 
@@ -271,6 +308,15 @@ export const formatBytes = (n: number): string => {
   return `${v >= 10 || i === 0 ? v.toFixed(0) : v.toFixed(1)} ${units[i]}`;
 };
 
+export const formatMemBytes = (n: number): string => {
+  if (!n || n <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(Math.floor(Math.log(n) / Math.log(1024)), units.length - 1);
+  const v = n / Math.pow(1024, i);
+  const decimals = i >= 3 ? 1 : v >= 10 || i === 0 ? 0 : 1;
+  return `${v.toFixed(decimals)} ${units[i]}`;
+};
+
 export const parseSizeBytes = (size: string): number => {
   const m = /([\d.]+)\s*([KMGT]?B)/i.exec(size || "");
   if (!m) return 0;
@@ -283,6 +329,37 @@ export const tempTone = (c?: number | null): string => {
   if (c >= 82) return "var(--danger)";
   if (c >= 68) return "var(--warn)";
   return "var(--accent)";
+};
+
+export const formatGpuName = (raw: string): string => {
+  if (!raw) return "GPU";
+  const cleaned = raw.trim();
+  const known: Record<string, string> = {
+    AMDRadeonX6000_AMDNavi14GraphicsAccelerator: "AMD Radeon GPU",
+    IntelAccelerator: "Intel Integrated GPU",
+    AGXAccelerator: "Apple Silicon GPU",
+  };
+  if (known[cleaned]) return known[cleaned];
+  if (cleaned.startsWith("kHW_") && cleaned.endsWith("Item")) {
+    const inner = cleaned.slice(4, -4);
+    return inner
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+      .replace(/([A-Za-z])(\d)/g, "$1 $2")
+      .replace(/(\d)([A-Z][a-z])/g, "$1 $2")
+      .trim();
+  }
+  return cleaned;
+};
+
+export const formatGpuNote = (note?: string): string => {
+  if (!note) return "";
+  return note
+    .replace(/sppci_vendor_amd/gi, "AMD")
+    .replace(/sppci_vendor_intel/gi, "Intel")
+    .replace(/sppci_vendor_apple/gi, "Apple")
+    .replace(/sppci_vendor_nvidia/gi, "NVIDIA")
+    .trim();
 };
 
 export const pickNetwork = (list?: StatusPayload["network"]) => {

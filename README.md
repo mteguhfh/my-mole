@@ -1,49 +1,110 @@
-# My Mole
+<div align="center">
+  <img src="docs/icon.png" width="88" alt="My Mole Icon" />
+  <h1>My Mole</h1>
+  <p><strong>Antarmuka desktop macOS open-source yang modern, ringan, dan intuitif untuk <a href="https://github.com/tw93/Mole">Mole</a> CLI.</strong></p>
+  <p>
+    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.1.0-5eead4?style=flat-square&logo=github" alt="Release v1.1.0" /></a>
+    <img src="https://img.shields.io/badge/macOS-14%2B-12151a?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
+    <img src="https://img.shields.io/badge/built%20with-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-38bdf8?style=flat-square" alt="Tauri 2 · Rust · React" />
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-4ade80?style=flat-square" alt="MIT License" /></a>
+    <a href="https://mteguhfh.github.io/my-mole/"><img src="https://img.shields.io/badge/showcase-GitHub%20Pages-c084fc?style=flat-square" alt="GitHub Pages" /></a>
+  </p>
+  <p>
+    <a href="https://mteguhfh.github.io/my-mole/"><strong>🌐 Landing Page & Showcase Interaktif</strong></a> ·
+    <a href="https://github.com/mteguhfh/my-mole/releases"><strong>📦 Unduh / Rilis</strong></a> ·
+    <a href="https://github.com/mteguhfh/Mole"><strong>⚙️ Fork CLI Mole</strong></a>
+  </p>
+</div>
 
-Alternative open-source macOS GUI for [Mole](https://github.com/tw93/Mole) ([mole.fit](https://mole.fit)), built with Tauri 2, React, TypeScript, and Rust.
+<p align="center">
+  <img src="docs/screenshots/status-summary.png" alt="My Mole — Ringkasan Cockpit" width="100%" />
+</p>
 
-> **Disclaimer:** My Mole is **not** a fork of the closed-source official Mole desktop app and is not affiliated with `mole.fit`. It is an independent desktop wrapper that delegates cleanup, disk analysis, uninstall, optimize, and system status work to the open-source Mole CLI (`mo`) — using the fork at [mteguhfh/Mole](https://github.com/mteguhfh/Mole) (GPL-3.0).
+> **Disclaimer:** **My Mole** **bukan** fork dari aplikasi desktop resmi berbayar (`mole.fit`) dan tidak berafiliasi dengannya. My Mole adalah GUI macOS independen open-source yang membungkus CLI open-source [Mole](https://github.com/tw93/Mole) (`mo`) — menggunakan fork di [mteguhfh/Mole](https://github.com/mteguhfh/Mole) (GPL-3.0).
 
-## Features
+---
 
-| Tab | Source | Description |
+## ✨ Tampilan Antarmuka
+
+Jelajahi tampilan **My Mole v1.1.0** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, dan **kustomisasi metrik Menu Bar**.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/status-summary.png" alt="Ringkasan Cockpit" /><br/>
+      <sub><strong>Ringkasan Cockpit</strong> — LED meter vertikal, CPU + suhu dual-axis, top proses, memori, disk & termal</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/perf-cpu.png" alt="Performa CPU Per-Core" /><br/>
+      <sub><strong>Performa CPU</strong> — Grafik live per-core (16 logical core) & ringkasan total + mini sparkline rail</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/perf-thermals-fan.png" alt="Termal dan Kontrol Kipas" /><br/>
+      <sub><strong>Termal & Kontrol Kipas LED</strong> — Grafik CPU/GPU dual-trace, preset Auto/Cool/Max & slider manual</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/perf-sensors.png" alt="Sensor Suhu AppleSMC" /><br/>
+      <sub><strong>13+ Sensor Suhu AppleSMC</strong> — Trace oscilloscope live untuk CPU, GPU, mainboard, Wi-Fi, chassis & baterai</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/perf-gpu.png" alt="Monitoring GPU Live" /><br/>
+      <sub><strong>Monitoring GPU Live</strong> — Deteksi multi-GPU (Intel & AMD / Apple) lengkap dengan suhu, VRAM, clock & daya</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/settings.png" alt="Pengaturan dan Menu Bar" /><br/>
+      <sub><strong>Pengaturan & Cek Pembaruan</strong> — Tema Gelap/Terang/Sistem, pilih metrik Menu Bar & cek rilis GitHub</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🚀 Fitur Utama
+
+| Tab / Area | Sumber Data | Deskripsi |
 |---|---|---|
-| **Status** | `mo status --json` + AppleSMC | Live CPU/network sparklines, per-core bars, RAM/swap, Disk I/O, SMART status, battery, CPU/GPU temps, fan RPM & custom speed control, and top processes |
-| **Analyze** | `mo analyze --json` | Breadcrumbs, quick-jump shortcuts, filter & sort, proportional size bars, Finder reveal, and single/multi-select Trash |
-| **Clean** | `mo clean` (PTY) | Review-first preview (`--dry-run`), live terminal, `--debug` toggle, stop (`Ctrl+C`), and copy output |
-| **Uninstall** | `mo uninstall` (PTY) | Remove apps and leftovers (defaults to Trash) |
-| **Optimize** | `mo optimize` (PTY) | Refresh system caches and run maintenance tasks |
-| **Purge** | `mo purge` (PTY) | Clean old project artifacts (`node_modules`, build outputs) |
-| **Installer** | `mo installer` (PTY) | Find and remove `.dmg`, `.pkg`, and `.iso` installers |
-| **Tools** | Native macOS + `caffeinate` | **Screen & Keyboard Clean Mode** (fullscreen black + `CGEventTap` input lock, hold `Esc` 2s to exit), **Keep Awake** (`caffeinate -di` with timers), and **Quick Actions** (Flush DNS, Restart Finder, Restart Dock, Empty Trash) |
-| **History** | `mo history --json` | Cleanup totals, session filters, status badges, and direct links to `operations.log` / `deletions.log` |
-| **Pengaturan** | Native + `mo` CLI | Dynamic CLI version/arch info, Touch ID `sudo` status, Dark/Light/System theme, Menu Bar metrics toggle, and interactive whitelist/purge-paths/slim terminals |
+| **Status (Ringkasan & Performa)** | `mo status --json` + AppleSMC + `ioreg` + `ps` | Mode ganda: **Cockpit Ringkasan** (`SYS` LED meter, CPU + suhu dual-axis, top proses, memori auto-range, jaringan/disk/termal) & **Master–Detail Performa** (per-core CPU grid, multi-GPU live, energi/baterai, kontrol kipas LED, dan 13+ sensor AppleSMC) |
+| **Analyze** | `mo analyze --json` | Breadcrumb interaktif, shortcut folder cepat, filter & sort, proportional size bar, reveal in Finder, serta single/multi-select ke Trash |
+| **Clean** | `mo clean` (PTY) | Review-first preview (`--dry-run`), live terminal, toggle `--debug`, tombol Hentikan (`Ctrl+C`), dan salin output |
+| **Uninstall** | `mo uninstall` (PTY) | Hapus aplikasi beserta leftover (default masuk Trash) |
+| **Optimize** | `mo optimize` (PTY) | Segarkan cache sistem dan jalankan perawatan macOS |
+| **Purge** | `mo purge` (PTY) | Bersihkan artefak proyek lama (`node_modules`, build output) |
+| **Installer** | `mo installer` (PTY) | Cari dan bersihkan file installer `.dmg`, `.pkg`, dan `.iso` |
+| **Tools** | Native macOS + `caffeinate` | **Mode Bersih Layar & Keyboard** (layar hitam penuh + `CGEventTap` input lock, tahan `Esc` 2 detik untuk keluar), **Keep Awake** (`caffeinate -di` dengan timer), dan **Quick Actions** (Flush DNS, Restart Finder/Dock, Empty Trash) |
+| **History** | `mo history --json` | Ringkasan total ruang yang dibersihkan, filter sesi, badge status, dan akses langsung ke `operations.log` / `deletions.log` |
+| **Pengaturan** | Native + `mo` CLI | Info versi/arsitektur CLI dinamis, status Touch ID `sudo`, tema Gelap/Terang/Sistem, kustomisasi metrik Menu Bar (CPU %, RAM %, Suhu CPU, Suhu GPU), tombol **Cek Pembaruan** GitHub Releases, dan terminal utilitas interaktif |
 
-### Keyboard Shortcuts
+### ⌨️ Pintasan Keyboard
 
-- `Cmd+1` … `Cmd+9` — switch between tabs
-- `Cmd+0` / `Cmd+,` — open Pengaturan (Settings)
-- In **Analyze**: `Backspace` goes up one folder, `Esc` closes the confirmation modal
-- In **Screen & Keyboard Clean Mode**: hold `Esc` for **2 seconds** (or hold the on-screen exit button for 2 seconds) to unlock and exit
+- `Cmd+1` … `Cmd+9` — pindah antar tab dengan cepat
+- `Cmd+0` / `Cmd+,` — buka **Pengaturan**
+- Di **Analyze**: `Backspace` naik satu folder, `Esc` tutup dialog konfirmasi
+- Di **Mode Bersih Layar & Keyboard**: tahan `Esc` selama **2 detik** (atau tahan tombol keluar di layar selama 2 detik)
 
-### Menu Bar HUD
+### 📊 Menu Bar HUD & Metrik Live
 
-Click the menu bar icon to open a compact floating HUD:
-- Health score, CPU, GPU, memory, free disk space, network, CPU/GPU temperatures, battery, and top processes
-- Direct AppleSMC fan RPM readout and **Auto / Cool / Max** + custom percentage slider
-- 1-click **Bersih Layar** (Screen & Keyboard Clean Mode) and **Anti-Tidur** (`caffeinate`) toggles
-- Cleanup summary stats from `mo history --json`
-- Polling pauses automatically when the HUD is hidden
+Klik ikon **My Mole** di menu bar macOS untuk membuka HUD melayang:
+- Pilih metrik yang tampil langsung di samping ikon menu bar: **CPU %**, **RAM %**, **Suhu CPU**, dan **Suhu GPU**
+- Pantau health score, CPU, GPU, RAM, ruang disk, jaringan, suhu, baterai, dan top proses
+- Kontrol kipas AppleSMC **Auto / Cool / Max** + slider kecepatan manual 0–100%
+- Toggle 1-klik **Bersih Layar** dan **Anti-Tidur** (`caffeinate`)
+- Polling otomatis berhenti saat HUD disembunyikan sehingga hemat daya
 
-Closing the main window keeps **My Mole** running in the menu bar. Right-click the tray icon and choose **Keluar** to quit completely.
+Menutup jendela utama akan menyembunyikan **My Mole** ke menu bar. Klik kanan ikon tray dan pilih **Keluar** untuk menutup penuh.
 
-## Requirements
+---
 
-- macOS 14.0+ (Intel or Apple Silicon)
-- Local `mo` CLI binary installed at `~/.local/bin/mo` (or `~/Projects/mole/mole`) from [mteguhfh/Mole](https://github.com/mteguhfh/Mole) or [tw93/Mole](https://github.com/tw93/Mole)
-- Node.js 18+ and Rust toolchain (to build from source)
+## 🛠️ Persyaratan
 
-## Build & Install
+- **macOS 14.0+** (Intel `x86_64` atau Apple Silicon `arm64`)
+- Binary CLI `mo` lokal di `~/.local/bin/mo` (atau `~/Projects/mole/mole`) dari [mteguhfh/Mole](https://github.com/mteguhfh/Mole) atau [tw93/Mole](https://github.com/tw93/Mole)
+- **Node.js 18+** dan **Rust toolchain** (jika membangun dari source)
+
+## 📦 Build & Install
 
 ```sh
 git clone https://github.com/mteguhfh/my-mole.git
@@ -53,22 +114,22 @@ npm run tauri build -- --bundles app
 cp -R "src-tauri/target/release/bundle/macos/My Mole.app" /Applications/
 ```
 
-The `beforeBuildCommand` automatically compiles the bundled `smc-ctl` helper binary (`src-tauri/src/bin/smc-ctl.rs`) and copies it to `src-tauri/resources/smc-ctl`.
+`beforeBuildCommand` otomatis mengompilasi helper `smc-ctl` (`src-tauri/src/bin/smc-ctl.rs`) dan menyalinnya ke `src-tauri/resources/smc-ctl`.
 
-Development mode:
+Mode pengembangan:
 
 ```sh
 npm run tauri dev
 ```
 
-## macOS Permissions
+## 🔐 Izin macOS
 
-- **Accessibility** (*System Settings → Privacy & Security → Accessibility*): required for full system-key locking (`Cmd+Tab`, `Cmd+Q`, media keys) in Screen & Keyboard Clean Mode. Without it, the black overlay still works using window-level locking.
-- **Desktop / Documents / Downloads / Full Disk Access**: prompted when scanning folders in **Analyze** or running deep cleanups.
-- **Finder Automation**: required when moving items to Trash or emptying Trash.
-- **Administrator privileges**: prompted by macOS for fan speed writes (`smc-ctl`), `Flush DNS`, and selected `mo` maintenance tasks.
+- **Accessibility** (*System Settings → Privacy & Security → Accessibility*): diperlukan agar tombol sistem (`Cmd+Tab`, `Cmd+Q`, media keys) ikut terkunci penuh di **Mode Bersih Layar & Keyboard**. Tanpa izin ini, overlay hitam tetap berfungsi di level jendela.
+- **Desktop / Documents / Downloads / Full Disk Access**: diminta saat memindai folder di **Analyze** atau pembersihan mendalam.
+- **Finder Automation**: diperlukan saat memindahkan item ke Trash atau mengosongkan Trash.
+- **Hak Administrator**: diminta oleh macOS saat mengubah kecepatan kipas (`smc-ctl`), `Flush DNS`, dan beberapa tugas maintenance `mo`.
 
-## License
+## 📄 Lisensi & Kredit
 
-- **My Mole** GUI wrapper: [MIT License](./LICENSE)
-- **Mole CLI** (`mo`, fork at [mteguhfh/Mole](https://github.com/mteguhfh/Mole)): GPL-3.0 (upstream: [tw93/Mole](https://github.com/tw93/Mole))
+- **My Mole** (GUI wrapper): [MIT License](./LICENSE) — oleh **[@mteguhfh](https://github.com/mteguhfh)**
+- **Mole CLI** (`mo`, fork di [mteguhfh/Mole](https://github.com/mteguhfh/Mole)): GPL-3.0 (upstream: [tw93/Mole](https://github.com/tw93/Mole))

@@ -127,6 +127,14 @@ pub struct TempsInfo {
     pub gpu_temp: Option<f64>,
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct TempSensor {
+    pub key: String,
+    pub label: String,
+    pub group: String,
+    pub celsius: f64,
+}
+
 #[derive(Debug)]
 pub enum SmcError {
     Open,
@@ -289,9 +297,45 @@ impl Smc {
             }
             None
         };
-        let cpu_temp = read_first(&["TC0P", "TC0F", "TC0E", "TCXC", "TC1C"]);
-        let gpu_temp = read_first(&["TG0P", "TG1P", "TGDD", "TCGC"]);
+        let cpu_temp = read_first(&["TC0F", "TC0E", "TCXC", "TC0P", "TC1C", "Tp09", "Tp0T"]);
+        let gpu_temp = read_first(&["TGDD", "TG0P", "TG1P", "TCGC", "Tg05", "Tg0D"]);
         TempsInfo { cpu_temp, gpu_temp }
+    }
+
+    pub fn read_sensors(&self) -> Vec<TempSensor> {
+        const SPECS: &[(&str, &str, &str)] = &[
+            ("TC0E", "CPU Core E", "cpu"),
+            ("TC0F", "CPU Core F", "cpu"),
+            ("TCXC", "CPU PECI", "cpu"),
+            ("TC0P", "CPU Proximity", "cpu"),
+            ("TC1C", "CPU Die Core 1", "cpu"),
+            ("Tp09", "CPU Performance", "cpu"),
+            ("Tp0T", "CPU Efficiency", "cpu"),
+            ("TGDD", "GPU Die", "gpu"),
+            ("TG0P", "GPU Proximity", "gpu"),
+            ("TCGC", "GPU Terintegrasi", "gpu"),
+            ("Tg05", "GPU Core", "gpu"),
+            ("Tg0D", "GPU Die (AS)", "gpu"),
+            ("Tm0P", "Mainboard", "system"),
+            ("TW0P", "Modul Wi-Fi", "system"),
+            ("Ts0S", "Memori / Chassis", "system"),
+            ("Ts0P", "Palm Rest", "system"),
+            ("TB0T", "Baterai", "system"),
+        ];
+        let mut out = Vec::new();
+        for &(key, label, group) in SPECS {
+            if let Ok(v) = self.read_f64(fcc(key)) {
+                if v.is_finite() && v > 5.0 && v < 130.0 {
+                    out.push(TempSensor {
+                        key: key.to_string(),
+                        label: label.to_string(),
+                        group: group.to_string(),
+                        celsius: (v * 10.0).round() / 10.0,
+                    });
+                }
+            }
+        }
+        out
     }
 }
 

@@ -9,6 +9,7 @@ use serde::Serialize;
 use tauri::menu::{AboutMetadataBuilder, Menu, MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{AppHandle, Emitter, Manager, State};
 
+mod monitor;
 mod screen_clean;
 pub mod smc_raw;
 mod tools;
@@ -553,7 +554,7 @@ fn build_app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let about = AboutMetadataBuilder::new()
         .name(Some("My Mole"))
         .short_version(Some(app.package_info().version.to_string()))
-        .version(Some("1"))
+        .version(Some("2"))
         .credits(Some(
             "by mteguhfh\ngithub.com/mteguhfh/my-mole\n\nAlternative open-source macOS GUI for Mole (tw93/Mole)",
         ))
@@ -627,6 +628,7 @@ pub fn run() {
             pty_kill,
             fans,
             temps,
+            monitor::live_metrics,
             fan_control,
             set_tray_metrics,
             show_main_tab,
