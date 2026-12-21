@@ -42,6 +42,12 @@ jobs:
 
       - name: Build universal smc-ctl helper
         run: |
+          # tauri-build validates bundle resources on every cargo build,
+          # but resources/smc-ctl is gitignored and only created by this
+          # step. Seed a placeholder so the helper build can start;
+          # lipo below overwrites it with the real universal binary.
+          mkdir -p src-tauri/resources
+          touch src-tauri/resources/smc-ctl
           cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target aarch64-apple-darwin
           cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target x86_64-apple-darwin
           mkdir -p src-tauri/resources
