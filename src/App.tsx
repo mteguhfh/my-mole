@@ -10,6 +10,7 @@ import {
   applyTheme,
   fetchMoInfo,
   getSavedTheme,
+  getSavedTrayMetrics,
   setTrayMetrics,
   type MoInfo,
 } from "./lib/mo";
@@ -113,7 +114,7 @@ export default function App() {
 
   useEffect(() => {
     applyTheme(getSavedTheme());
-    void setTrayMetrics(localStorage.getItem("mole:trayMetrics") === "1");
+    void setTrayMetrics(getSavedTrayMetrics());
     loadMoInfo();
   }, [loadMoInfo]);
 

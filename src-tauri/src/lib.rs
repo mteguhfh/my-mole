@@ -22,8 +22,41 @@ struct PtySession {
 #[derive(Default)]
 struct PtyState(Mutex<HashMap<String, PtySession>>);
 
+#[derive(Clone, Copy, serde::Deserialize, serde::Serialize)]
+pub struct TrayMetricsConfig {
+    pub enabled: bool,
+    pub cpu: bool,
+    pub ram: bool,
+    pub cpu_temp: bool,
+    pub gpu_temp: bool,
+}
+
+impl Default for TrayMetricsConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            cpu: true,
+            ram: true,
+            cpu_temp: true,
+            gpu_temp: true,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct LastTrayMetrics {
+    pub cpu: f32,
+    pub mem: f64,
+    pub disk: f64,
+    pub cpu_temp: Option<f64>,
+    pub gpu_temp: Option<f64>,
+}
+
 #[derive(Default)]
-pub struct TrayPrefs(pub AtomicBool);
+pub struct TrayPrefs {
+    pub config: Mutex<TrayMetricsConfig>,
+    pub last: Mutex<Option<LastTrayMetrics>>,
+}
 
 #[derive(Serialize)]
 struct MoInfo {
@@ -369,13 +402,9 @@ async fn fan_control(app: AppHandle, mode: String, percent: Option<u8>) -> Resul
 }
 
 #[tauri::command]
-fn set_tray_metrics(app: AppHandle, prefs: State<'_, TrayPrefs>, enabled: bool) {
-    prefs.0.store(enabled, Ordering::Relaxed);
-    if !enabled {
-        if let Some(tray) = app.tray_by_id(tray::TRAY_ID) {
-            let _ = tray.set_title(None::<&str>);
-        }
-    }
+fn set_tray_metrics(app: AppHandle, prefs: State<'_, TrayPrefs>, config: TrayMetricsConfig) {
+    *prefs.config.lock().unwrap_or_else(|e| e.into_inner()) = config;
+    tray::apply_tray_title(&app);
 }
 
 #[tauri::command]

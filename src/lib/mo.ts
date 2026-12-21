@@ -16,7 +16,50 @@ export const openFile = (path: string) => invoke<void>("open_file", { path });
 export const trash = (path: string) => invoke<void>("trash", { path });
 export const trashMany = (paths: string[]) => invoke<void>("trash_many", { paths });
 export const homeDir = () => invoke<string>("home_dir");
-export const setTrayMetrics = (enabled: boolean) => invoke<void>("set_tray_metrics", { enabled });
+export type TrayMetricsConfig = {
+  enabled: boolean;
+  cpu: boolean;
+  ram: boolean;
+  cpu_temp: boolean;
+  gpu_temp: boolean;
+};
+
+export const DEFAULT_TRAY_METRICS: TrayMetricsConfig = {
+  enabled: false,
+  cpu: true,
+  ram: true,
+  cpu_temp: true,
+  gpu_temp: true,
+};
+
+export const getSavedTrayMetrics = (): TrayMetricsConfig => {
+  try {
+    const raw = localStorage.getItem("mole:trayMetricsConfig");
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<TrayMetricsConfig>;
+      return {
+        enabled: Boolean(parsed.enabled),
+        cpu: parsed.cpu ?? true,
+        ram: parsed.ram ?? true,
+        cpu_temp: parsed.cpu_temp ?? true,
+        gpu_temp: parsed.gpu_temp ?? true,
+      };
+    }
+  } catch {
+    /* ignore corrupt config */
+  }
+  const legacyEnabled = localStorage.getItem("mole:trayMetrics") === "1";
+  return { ...DEFAULT_TRAY_METRICS, enabled: legacyEnabled };
+};
+
+export const setTrayMetrics = (config: TrayMetricsConfig) =>
+  invoke<void>("set_tray_metrics", { config });
+
+export const saveTrayMetrics = (config: TrayMetricsConfig) => {
+  localStorage.setItem("mole:trayMetricsConfig", JSON.stringify(config));
+  localStorage.setItem("mole:trayMetrics", config.enabled ? "1" : "0");
+  return setTrayMetrics(config);
+};
 
 export type ScreenCleanStatus = {
   active: boolean;

@@ -9,15 +9,74 @@ use tauri::{AppHandle, Emitter, Manager};
 
 pub const TRAY_ID: &str = "mole-tray";
 
+pub fn format_tray_title(cfg: crate::TrayMetricsConfig, m: &crate::LastTrayMetrics) -> Option<String> {
+    if !cfg.enabled {
+        return None;
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if cfg.cpu && cfg.cpu_temp {
+        match m.cpu_temp {
+            Some(t) => parts.push(format!("CPU {:.0}% {t:.0}°", m.cpu)),
+            None => parts.push(format!("CPU {:.0}%", m.cpu)),
+        }
+    } else if cfg.cpu {
+        parts.push(format!("CPU {:.0}%", m.cpu));
+    } else if cfg.cpu_temp {
+        match m.cpu_temp {
+            Some(t) => parts.push(format!("CPU {t:.0}°C")),
+            None => parts.push("CPU —".into()),
+        }
+    }
+    if cfg.gpu_temp {
+        match m.gpu_temp {
+            Some(t) => parts.push(format!("GPU {t:.0}°C")),
+            None => parts.push("GPU —".into()),
+        }
+    }
+    if cfg.ram {
+        parts.push(format!("RAM {:.0}%", m.mem));
+    }
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join(" · "))
+    }
+}
+
+pub fn apply_tray_title(app: &AppHandle) {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return;
+    };
+    let Some(prefs) = app.try_state::<crate::TrayPrefs>() else {
+        return;
+    };
+    let cfg = *prefs.config.lock().unwrap_or_else(|e| e.into_inner());
+    if !cfg.enabled {
+        let _ = tray.set_title(None::<&str>);
+        return;
+    }
+    let last = *prefs.last.lock().unwrap_or_else(|e| e.into_inner());
+    let title = last.and_then(|m| format_tray_title(cfg, &m));
+    let _ = tray.set_title(title.as_deref());
+}
+
 pub fn spawn_sampler(app: AppHandle, running: Arc<AtomicBool>) {
     std::thread::spawn(move || {
         let mut sys = System::new().ok();
         let mut disks = Disks::new_with_refreshed_list().ok();
+        let smc = crate::smc_raw::Smc::new().ok();
         if let Some(s) = sys.as_mut() {
             s.refresh_cpu_usage();
         }
+        let mut first = true;
         while running.load(Ordering::Relaxed) {
-            std::thread::sleep(Duration::from_secs(3));
+            let wait = if first {
+                first = false;
+                Duration::from_millis(300)
+            } else {
+                Duration::from_secs(3)
+            };
+            std::thread::sleep(wait);
             if !running.load(Ordering::Relaxed) {
                 break;
             }
@@ -52,19 +111,42 @@ pub fn spawn_sampler(app: AppHandle, running: Arc<AtomicBool>) {
                 0.0
             };
 
-            let tooltip = format!("My Mole · CPU {cpu:.0}%  RAM {mem:.0}%  DSK {disk:.0}%");
+            let temps = smc.as_ref().map(|s| s.read_temps());
+            let cpu_temp = temps.as_ref().and_then(|t| t.cpu_temp);
+            let gpu_temp = temps.as_ref().and_then(|t| t.gpu_temp);
+
+            let metrics = crate::LastTrayMetrics {
+                cpu,
+                mem,
+                disk,
+                cpu_temp,
+                gpu_temp,
+            };
+
+            if let Some(prefs) = app.try_state::<crate::TrayPrefs>() {
+                *prefs.last.lock().unwrap_or_else(|e| e.into_inner()) = Some(metrics);
+            }
+
+            let mut temp_parts = Vec::new();
+            if let Some(t) = cpu_temp {
+                temp_parts.push(format!("CPU {t:.0}°C"));
+            }
+            if let Some(t) = gpu_temp {
+                temp_parts.push(format!("GPU {t:.0}°C"));
+            }
+            let tooltip = if temp_parts.is_empty() {
+                format!("My Mole · CPU {cpu:.0}%  RAM {mem:.0}%  DSK {disk:.0}%")
+            } else {
+                format!(
+                    "My Mole · CPU {cpu:.0}%  RAM {mem:.0}%  DSK {disk:.0}%  ·  {}",
+                    temp_parts.join("  ")
+                )
+            };
+
             if let Some(tray) = app.tray_by_id(TRAY_ID) {
                 let _ = tray.set_tooltip(Some(&tooltip));
-                let show_title = app
-                    .try_state::<crate::TrayPrefs>()
-                    .map(|p| p.0.load(Ordering::Relaxed))
-                    .unwrap_or(false);
-                if show_title {
-                    let _ = tray.set_title(Some(&format!("{cpu:.0}% · {mem:.0}%")));
-                } else {
-                    let _ = tray.set_title(None::<&str>);
-                }
             }
+            apply_tray_title(&app);
         }
     });
 }

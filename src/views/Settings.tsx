@@ -4,10 +4,12 @@ import PtyTerminal from "../components/PtyTerminal";
 import {
   applyTheme,
   getSavedTheme,
+  getSavedTrayMetrics,
   runMo,
-  setTrayMetrics,
+  saveTrayMetrics,
   type MoInfo,
   type ThemeMode,
+  type TrayMetricsConfig,
 } from "../lib/mo";
 
 type Props = {
@@ -25,9 +27,7 @@ type UtilityTask = {
 
 export default function Settings({ active, moInfo, onRefreshMoInfo }: Props) {
   const [theme, setTheme] = useState<ThemeMode>(getSavedTheme);
-  const [trayText, setTrayText] = useState<boolean>(
-    () => localStorage.getItem("mole:trayMetrics") === "1",
-  );
+  const [trayCfg, setTrayCfg] = useState<TrayMetricsConfig>(getSavedTrayMetrics);
   const [touchIdStatus, setTouchIdStatus] = useState<string>("Memeriksa…");
   const [utilTask, setUtilTask] = useState<UtilityTask | null>(null);
   const [utilNonce, setUtilNonce] = useState(0);
@@ -56,11 +56,21 @@ export default function Settings({ active, moInfo, onRefreshMoInfo }: Props) {
     void emit("theme:change", mode);
   };
 
-  const toggleTrayText = (enabled: boolean) => {
-    setTrayText(enabled);
-    localStorage.setItem("mole:trayMetrics", enabled ? "1" : "0");
-    void setTrayMetrics(enabled);
+  const updateTrayCfg = (patch: Partial<TrayMetricsConfig>) => {
+    setTrayCfg((prev) => {
+      const next = { ...prev, ...patch };
+      void saveTrayMetrics(next);
+      return next;
+    });
   };
+
+  const previewParts: string[] = [];
+  if (trayCfg.cpu && trayCfg.cpu_temp) previewParts.push("CPU 12% 68°");
+  else if (trayCfg.cpu) previewParts.push("CPU 12%");
+  else if (trayCfg.cpu_temp) previewParts.push("CPU 68°C");
+  if (trayCfg.gpu_temp) previewParts.push("GPU 64°C");
+  if (trayCfg.ram) previewParts.push("RAM 48%");
+  const trayPreview = previewParts.join(" · ");
 
   const openUtil = (task: UtilityTask) => {
     setUtilTask(task);
@@ -147,16 +157,43 @@ export default function Settings({ active, moInfo, onRefreshMoInfo }: Props) {
           <div className="row between gap" style={{ marginTop: 6 }}>
             <div>
               <div className="small">Tampilkan metrik di Menu Bar</div>
-              <div className="muted tiny">Tampilkan ringkasan CPU · RAM di samping ikon tray.</div>
+              <div className="muted tiny">
+                Tampilkan CPU, RAM, dan suhu CPU/GPU di samping ikon tray.
+              </div>
             </div>
             <label className="switch">
               <input
                 type="checkbox"
-                checked={trayText}
-                onChange={(e) => toggleTrayText(e.target.checked)}
+                checked={trayCfg.enabled}
+                onChange={(e) => updateTrayCfg({ enabled: e.target.checked })}
               />
               <span className="slider" />
             </label>
+          </div>
+
+          <div className="stack" style={{ gap: 6, marginTop: 2 }}>
+            <div className="row gap wrap quick-pills">
+              {(
+                [
+                  ["cpu", "CPU %"],
+                  ["ram", "RAM %"],
+                  ["cpu_temp", "Suhu CPU"],
+                  ["gpu_temp", "Suhu GPU"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  className={trayCfg.enabled && trayCfg[key] ? "pill on" : "pill"}
+                  disabled={!trayCfg.enabled}
+                  onClick={() => updateTrayCfg({ [key]: !trayCfg[key] })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <span className="muted tiny mono">
+              Pratinjau: {trayCfg.enabled && trayPreview ? trayPreview : "hanya ikon"}
+            </span>
           </div>
         </div>
       </section>
