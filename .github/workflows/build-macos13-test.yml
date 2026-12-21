@@ -1,0 +1,103 @@
+name: Build macOS 13 Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - macos13-test
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos13:
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Setup Rust toolchain (universal)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Build universal smc-ctl helper for macOS 13
+        run: |
+          mkdir -p src-tauri/resources
+          touch src-tauri/resources/smc-ctl
+          cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target aarch64-apple-darwin
+          cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target x86_64-apple-darwin
+          lipo -create \
+            src-tauri/target/aarch64-apple-darwin/release/smc-ctl \
+            src-tauri/target/x86_64-apple-darwin/release/smc-ctl \
+            -output src-tauri/resources/smc-ctl
+          chmod +x src-tauri/resources/smc-ctl
+          file src-tauri/resources/smc-ctl
+          lipo -archs src-tauri/resources/smc-ctl
+          vtool -show-build src-tauri/resources/smc-ctl
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build universal My Mole for macOS 13 (.app & .dmg)
+        run: |
+          mkdir -p src-tauri/target/universal-apple-darwin/release
+          cp src-tauri/resources/smc-ctl src-tauri/target/universal-apple-darwin/release/smc-ctl
+          npx tauri build \
+            --target universal-apple-darwin \
+            --bundles app,dmg \
+            --config '{"build":{"beforeBuildCommand":"npm run build"}}'
+
+      - name: Verify macOS 13 minimum version
+        run: |
+          APP_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos/My Mole.app"
+          APP_BIN="$APP_DIR/Contents/MacOS/my-mole"
+          if [ ! -f "$APP_BIN" ]; then
+            APP_BIN=$(find "$APP_DIR/Contents/MacOS" -type f -perm -111 | head -n 1)
+          fi
+          echo "App binary: $APP_BIN"
+          MIN_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$APP_DIR/Contents/Info.plist")
+          echo "LSMinimumSystemVersion=$MIN_VERSION"
+          test "$MIN_VERSION" = "13.0"
+          lipo -archs "$APP_BIN"
+          vtool -show-build "$APP_BIN" | tee /tmp/my-mole-vtool.txt
+          grep -E "minos 13\.0" /tmp/my-mole-vtool.txt
+          HELPER="$APP_DIR/Contents/Resources/smc-ctl"
+          echo "Helper: $HELPER"
+          lipo -archs "$HELPER"
+          vtool -show-build "$HELPER" | tee /tmp/smc-ctl-vtool.txt
+          grep -E "minos 13\.0" /tmp/smc-ctl-vtool.txt
+
+      - name: Prepare test artifacts
+        run: |
+          OUT_DIR="test-assets"
+          mkdir -p "$OUT_DIR"
+          APP_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos/My Mole.app"
+          DMG_SRC=$(ls src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg | head -n 1)
+          cp "$DMG_SRC" "$OUT_DIR/My-Mole-1.2.0-macos13-test-universal.dmg"
+          (cd "$(dirname "$APP_DIR")" && ditto -c -k --sequesterRsrc --keepParent "My Mole.app" "$GITHUB_WORKSPACE/$OUT_DIR/My-Mole-1.2.0-macos13-test-universal.app.zip")
+          shasum -a 256 "$OUT_DIR"/* | tee "$OUT_DIR/SHA256SUMS.txt"
+          ls -lh "$OUT_DIR"
+
+      - name: Upload macOS 13 test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Mole-macOS13-test
+          path: test-assets/*
+          retention-days: 14
