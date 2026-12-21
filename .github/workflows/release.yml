@@ -40,9 +40,6 @@ jobs:
         with:
           workspaces: "src-tauri -> target"
 
-      - name: Run Rust unit tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
-
       - name: Build universal smc-ctl helper
         run: |
           cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target aarch64-apple-darwin
@@ -54,6 +51,9 @@ jobs:
             -output src-tauri/resources/smc-ctl
           chmod +x src-tauri/resources/smc-ctl
           file src-tauri/resources/smc-ctl
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Build universal My Mole (.app & .dmg)
         run: |
