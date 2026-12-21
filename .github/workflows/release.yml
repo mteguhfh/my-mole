@@ -63,6 +63,10 @@ jobs:
 
       - name: Build universal My Mole (.app & .dmg)
         run: |
+          # The Tauri bundler copies every crate binary from the universal
+          # output dir; seed the universal helper there too.
+          mkdir -p src-tauri/target/universal-apple-darwin/release
+          cp src-tauri/resources/smc-ctl src-tauri/target/universal-apple-darwin/release/smc-ctl
           npx tauri build \
             --target universal-apple-darwin \
             --bundles app,dmg \
