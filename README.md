@@ -3,7 +3,7 @@
   <h1>My Mole</h1>
   <p><strong>Antarmuka desktop macOS open-source yang modern, ringan, dan intuitif untuk <a href="https://github.com/tw93/Mole">Mole</a> CLI.</strong></p>
   <p>
-    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.1-5eead4?style=flat-square&logo=github" alt="Release v1.2.1" /></a>
+    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.2-5eead4?style=flat-square&logo=github" alt="Release v1.2.2" /></a>
     <img src="https://img.shields.io/badge/macOS-13%2B-12151a?style=flat-square&logo=apple&logoColor=white" alt="macOS 13+" />
     <img src="https://img.shields.io/badge/built%20with-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-38bdf8?style=flat-square" alt="Tauri 2 · Rust · React" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-4ade80?style=flat-square" alt="MIT License" /></a>
@@ -26,7 +26,7 @@
 
 ## ✨ Tampilan Antarmuka
 
-Jelajahi tampilan **My Mole v1.2.1** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, **Startup Apps**, **Port Killer**, **Info Sistem**, dan **kustomisasi metrik Menu Bar**.
+Jelajahi tampilan **My Mole v1.2.2** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, **Startup Apps**, **Port Killer**, **Info Sistem**, dan **kustomisasi metrik Menu Bar**.
 
 <table>
   <tr>

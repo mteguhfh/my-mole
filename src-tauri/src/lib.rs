@@ -78,19 +78,57 @@ pub fn kill_all_ptys(app: &AppHandle) {
     }
 }
 
-fn mo_binary() -> PathBuf {
-    if let Ok(home) = std::env::var("HOME") {
-        let candidate = PathBuf::from(&home).join(".local/bin/mo");
-        if candidate.exists() {
-            return candidate;
-        }
-        // Fallback to the local source checkout when the symlink is missing.
-        let dev = PathBuf::from(&home).join("Projects/mole/mole");
-        if dev.exists() {
-            return dev;
-        }
+fn mo_candidates(home: Option<&str>) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Some(home) = home {
+        candidates.push(PathBuf::from(home).join(".local/bin/mo"));
     }
-    PathBuf::from("mo")
+    // Homebrew uses /opt/homebrew on Apple Silicon and /usr/local on Intel.
+    // A GUI launched from Finder often has a narrow PATH, so check both
+    // absolute locations instead of relying on the bare `mo` name.
+    candidates.push(PathBuf::from("/opt/homebrew/bin/mo"));
+    candidates.push(PathBuf::from("/usr/local/bin/mo"));
+    if let Some(home) = home {
+        // Fallback to the local source checkout when no installed CLI exists.
+        candidates.push(PathBuf::from(home).join("Projects/mole/mole"));
+    }
+    candidates
+}
+
+fn mo_binary() -> PathBuf {
+    let home = std::env::var("HOME").ok();
+    mo_candidates(home.as_deref())
+        .into_iter()
+        .find(|candidate| candidate.exists())
+        .unwrap_or_else(|| PathBuf::from("mo"))
+}
+
+#[cfg(test)]
+mod mo_binary_tests {
+    use super::*;
+
+    #[test]
+    fn candidates_include_homebrew_locations() {
+        let candidates = mo_candidates(Some("/Users/tester"));
+        assert_eq!(candidates[0], PathBuf::from("/Users/tester/.local/bin/mo"));
+        assert!(candidates.contains(&PathBuf::from("/opt/homebrew/bin/mo")));
+        assert!(candidates.contains(&PathBuf::from("/usr/local/bin/mo")));
+        assert_eq!(
+            candidates.last(),
+            Some(&PathBuf::from("/Users/tester/Projects/mole/mole"))
+        );
+    }
+
+    #[test]
+    fn candidates_without_home_still_include_homebrew() {
+        assert_eq!(
+            mo_candidates(None),
+            vec![
+                PathBuf::from("/opt/homebrew/bin/mo"),
+                PathBuf::from("/usr/local/bin/mo"),
+            ]
+        );
+    }
 }
 
 #[derive(Serialize)]
