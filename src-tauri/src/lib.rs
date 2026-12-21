@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use portable_pty::{native_pty_system, CommandBuilder, PtySize};
 use serde::Serialize;
+use tauri::menu::{AboutMetadataBuilder, Menu, MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 mod screen_clean;
@@ -427,6 +428,175 @@ fn home_dir() -> String {
     std::env::var("HOME").unwrap_or_else(|_| "/".into())
 }
 
+#[derive(Serialize)]
+struct UpdateCheckResult {
+    current_version: String,
+    latest_version: String,
+    update_available: bool,
+    release_url: String,
+    release_notes: Option<String>,
+    published_at: Option<String>,
+}
+
+fn parse_semver(v: &str) -> (u64, u64, u64) {
+    let trimmed = v.trim().trim_start_matches(['v', 'V']);
+    let mut parts = trimmed.split('.').map(|p| {
+        p.chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect::<String>()
+            .parse::<u64>()
+            .unwrap_or(0)
+    });
+    (
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+    )
+}
+
+#[tauri::command]
+async fn check_update(app: AppHandle) -> Result<UpdateCheckResult, String> {
+    let current = app.package_info().version.to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        let ua = format!("My-Mole/{current}");
+        let latest_out = std::process::Command::new("/usr/bin/curl")
+            .args([
+                "-fsSL",
+                "--max-time",
+                "8",
+                "-H",
+                "Accept: application/vnd.github+json",
+                "-H",
+                &format!("User-Agent: {ua}"),
+                "https://api.github.com/repos/mteguhfh/my-mole/releases/latest",
+            ])
+            .output()
+            .map_err(|e| format!("gagal menghubungi GitHub: {e}"))?;
+
+        if latest_out.status.success() {
+            let val: serde_json::Value = serde_json::from_slice(&latest_out.stdout)
+                .map_err(|e| format!("respons GitHub tidak valid: {e}"))?;
+            let tag = val["tag_name"]
+                .as_str()
+                .ok_or("tag rilis tidak ditemukan")?
+                .trim()
+                .to_string();
+            let latest_clean = tag.trim_start_matches(['v', 'V']).to_string();
+            let release_url = val["html_url"]
+                .as_str()
+                .unwrap_or("https://github.com/mteguhfh/my-mole/releases")
+                .to_string();
+            let release_notes = val["body"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+            let published_at = val["published_at"].as_str().map(str::to_string);
+            let update_available = parse_semver(&latest_clean) > parse_semver(&current);
+            return Ok(UpdateCheckResult {
+                current_version: current,
+                latest_version: latest_clean,
+                update_available,
+                release_url,
+                release_notes,
+                published_at,
+            });
+        }
+
+        // Fallback to tags endpoint when no GitHub release exists yet.
+        let tags_out = std::process::Command::new("/usr/bin/curl")
+            .args([
+                "-fsSL",
+                "--max-time",
+                "8",
+                "-H",
+                "Accept: application/vnd.github+json",
+                "-H",
+                &format!("User-Agent: {ua}"),
+                "https://api.github.com/repos/mteguhfh/my-mole/tags?per_page=1",
+            ])
+            .output()
+            .map_err(|e| format!("gagal menghubungi GitHub: {e}"))?;
+
+        if !tags_out.status.success() {
+            return Err("Gagal mengecek pembaruan dari GitHub (cek koneksi internet).".into());
+        }
+
+        let arr: serde_json::Value = serde_json::from_slice(&tags_out.stdout)
+            .map_err(|e| format!("respons GitHub tidak valid: {e}"))?;
+        let tag = arr
+            .as_array()
+            .and_then(|a| a.first())
+            .and_then(|t| t["name"].as_str())
+            .map(|s| s.trim_start_matches(['v', 'V']).to_string());
+
+        match tag {
+            Some(latest_clean) => Ok(UpdateCheckResult {
+                update_available: parse_semver(&latest_clean) > parse_semver(&current),
+                current_version: current,
+                latest_version: latest_clean,
+                release_url: "https://github.com/mteguhfh/my-mole/releases".into(),
+                release_notes: None,
+                published_at: None,
+            }),
+            None => Ok(UpdateCheckResult {
+                current_version: current.clone(),
+                latest_version: current,
+                update_available: false,
+                release_url: "https://github.com/mteguhfh/my-mole/releases".into(),
+                release_notes: None,
+                published_at: None,
+            }),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn build_app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let about = AboutMetadataBuilder::new()
+        .name(Some("My Mole"))
+        .short_version(Some(app.package_info().version.to_string()))
+        .version(Some("1"))
+        .credits(Some(
+            "by mteguhfh\ngithub.com/mteguhfh/my-mole\n\nAlternative open-source macOS GUI for Mole (tw93/Mole)",
+        ))
+        .copyright(Some("© 2026 mteguhfh"))
+        .build();
+
+    let check_upd = MenuItem::with_id(app, "check-update", "Check for Updates…", true, None::<&str>)?;
+
+    let app_menu = SubmenuBuilder::new(app, "My Mole")
+        .item(&PredefinedMenuItem::about(app, Some("About My Mole"), Some(about))?)
+        .item(&check_upd)
+        .separator()
+        .services()
+        .separator()
+        .hide()
+        .hide_others()
+        .show_all()
+        .separator()
+        .quit()
+        .build()?;
+
+    let edit_menu = SubmenuBuilder::new(app, "Edit")
+        .undo()
+        .redo()
+        .separator()
+        .cut()
+        .copy()
+        .paste()
+        .select_all()
+        .build()?;
+
+    let window_menu = SubmenuBuilder::new(app, "Window")
+        .minimize()
+        .maximize()
+        .separator()
+        .close_window()
+        .build()?;
+
+    MenuBuilder::new(app)
+        .items(&[&app_menu, &edit_menu, &window_menu])
+        .build()
+}
+
 #[tauri::command]
 fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
@@ -462,6 +632,7 @@ pub fn run() {
             show_main_tab,
             home_dir,
             app_version,
+            check_update,
             screen_clean::accessibility_trusted,
             screen_clean::open_accessibility_settings,
             screen_clean::screen_clean_status,
@@ -473,9 +644,18 @@ pub fn run() {
             tools::quick_action
         ])
         .setup(move |app| {
+            let menu = build_app_menu(app.handle())?;
+            app.set_menu(menu)?;
             tray::build(app.handle())?;
             tray::spawn_sampler(app.handle().clone(), running_for_setup.clone());
             Ok(())
+        })
+        .on_menu_event(|app, event| {
+            if event.id().as_ref() == "check-update" {
+                tray::show_main(app);
+                let _ = app.emit("nav", "settings");
+                let _ = app.emit("app:check-update", ());
+            }
         })
         .on_window_event(|window, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {

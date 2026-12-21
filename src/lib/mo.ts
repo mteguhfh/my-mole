@@ -16,6 +16,18 @@ export const openFile = (path: string) => invoke<void>("open_file", { path });
 export const trash = (path: string) => invoke<void>("trash", { path });
 export const trashMany = (paths: string[]) => invoke<void>("trash_many", { paths });
 export const homeDir = () => invoke<string>("home_dir");
+export const fetchAppVersion = () => invoke<string>("app_version");
+
+export type UpdateCheckResult = {
+  current_version: string;
+  latest_version: string;
+  update_available: boolean;
+  release_url: string;
+  release_notes: string | null;
+  published_at: string | null;
+};
+
+export const checkUpdate = () => invoke<UpdateCheckResult>("check_update");
 export type TrayMetricsConfig = {
   enabled: boolean;
   cpu: boolean;

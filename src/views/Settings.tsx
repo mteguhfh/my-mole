@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { emit } from "@tauri-apps/api/event";
+import { emit, listen } from "@tauri-apps/api/event";
 import PtyTerminal from "../components/PtyTerminal";
 import {
   applyTheme,
+  checkUpdate,
+  fetchAppVersion,
   getSavedTheme,
   getSavedTrayMetrics,
+  openFile,
   runMo,
   saveTrayMetrics,
   type MoInfo,
   type ThemeMode,
   type TrayMetricsConfig,
+  type UpdateCheckResult,
 } from "../lib/mo";
 
 type Props = {
@@ -31,6 +35,35 @@ export default function Settings({ active, moInfo, onRefreshMoInfo }: Props) {
   const [touchIdStatus, setTouchIdStatus] = useState<string>("Memeriksa…");
   const [utilTask, setUtilTask] = useState<UtilityTask | null>(null);
   const [utilNonce, setUtilNonce] = useState(0);
+  const [appVer, setAppVer] = useState<string>("1.0.0");
+  const [updBusy, setUpdBusy] = useState(false);
+  const [updResult, setUpdResult] = useState<UpdateCheckResult | null>(null);
+  const [updErr, setUpdErr] = useState<string | null>(null);
+
+  const handleCheckUpdate = useCallback(async () => {
+    setUpdBusy(true);
+    setUpdErr(null);
+    try {
+      const res = await checkUpdate();
+      setUpdResult(res);
+    } catch (e) {
+      setUpdErr(String(e));
+    } finally {
+      setUpdBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchAppVersion()
+      .then((v) => setAppVer(v))
+      .catch(() => {});
+    const un = listen("app:check-update", () => {
+      void handleCheckUpdate();
+    });
+    return () => {
+      void un.then((f) => f());
+    };
+  }, [handleCheckUpdate]);
 
   const loadTouchId = useCallback(async () => {
     try {
@@ -88,6 +121,60 @@ export default function Settings({ active, moInfo, onRefreshMoInfo }: Props) {
         </div>
         <button onClick={onRefreshMoInfo}>Periksa ulang CLI</button>
       </header>
+
+      <section className="card">
+        <div className="row between wrap gap">
+          <div className="stack" style={{ gap: 2 }}>
+            <div className="row gap" style={{ alignItems: "baseline" }}>
+              <strong style={{ fontSize: 14 }}>My Mole</strong>
+              <span className="mono tiny muted">v{appVer}</span>
+              <span className="tiny muted">· by mteguhfh</span>
+            </div>
+            <div className="row gap wrap tiny muted">
+              <button
+                className="ghost"
+                style={{ padding: "1px 0", color: "var(--accent)", border: 0 }}
+                onClick={() => void openFile("https://github.com/mteguhfh/my-mole")}
+              >
+                github.com/mteguhfh/my-mole
+              </button>
+              <span>· GUI alternatif open-source untuk Mole (tw93/Mole)</span>
+            </div>
+          </div>
+          <button
+            className="btn-accent"
+            disabled={updBusy}
+            onClick={() => void handleCheckUpdate()}
+          >
+            {updBusy ? "Memeriksa…" : "Cek Pembaruan"}
+          </button>
+        </div>
+
+        {updErr && <p className="err tiny">{updErr}</p>}
+        {updResult && updResult.update_available && (
+          <div className="row between wrap gap banner-ok">
+            <div className="stack" style={{ gap: 2 }}>
+              <span className="small">
+                Versi baru <strong>v{updResult.latest_version}</strong> tersedia! (terpasang v
+                {updResult.current_version})
+              </span>
+              {updResult.release_notes && (
+                <span className="tiny muted">
+                  {updResult.release_notes.split("\n")[0].slice(0, 140)}
+                </span>
+              )}
+            </div>
+            <button onClick={() => void openFile(updResult.release_url)}>
+              Buka Halaman Rilis
+            </button>
+          </div>
+        )}
+        {updResult && !updResult.update_available && (
+          <p className="tiny" style={{ color: "var(--accent)" }}>
+            Sudah versi terbaru (v{updResult.current_version}).
+          </p>
+        )}
+      </section>
 
       <section className="settings-grid">
         <div className="card">

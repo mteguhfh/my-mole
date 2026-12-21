@@ -178,8 +178,9 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let screen_clean = MenuItem::with_id(app, "screen-clean", "Bersih Layar & Keyboard", true, None::<&str>)?;
     let clean = MenuItem::with_id(app, "clean", "Clean", true, None::<&str>)?;
     let status = MenuItem::with_id(app, "status", "Status", true, None::<&str>)?;
+    let check_upd = MenuItem::with_id(app, "check-update", "Cek Pembaruan…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&open, &screen_clean, &clean, &status, &quit])?;
+    let menu = Menu::with_items(app, &[&open, &screen_clean, &clean, &status, &check_upd, &quit])?;
 
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
 
@@ -200,6 +201,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             "status" => {
                 show_main(app);
                 let _ = app.emit("nav", "status");
+            }
+            "check-update" => {
+                show_main(app);
+                let _ = app.emit("nav", "settings");
+                let _ = app.emit("app:check-update", ());
             }
             "quit" => {
                 crate::screen_clean::stop_internal(app);
