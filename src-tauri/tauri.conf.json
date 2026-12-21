@@ -59,7 +59,7 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "minimumSystemVersion": "14.0"
+      "minimumSystemVersion": "13.0"
     },
     "resources": {
       "resources/smc-ctl": "smc-ctl"
