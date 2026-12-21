@@ -131,6 +131,12 @@ npm run tauri dev
 - **Finder Automation**: diperlukan saat memindahkan item ke Trash atau mengosongkan Trash.
 - **Hak Administrator**: diminta oleh macOS saat mengubah kecepatan kipas (`smc-ctl`), `Flush DNS`, dan beberapa tugas maintenance `mo`.
 
+## 🤝 Kontribusi
+
+My Mole adalah proyek open-source dan kami sangat terbuka untuk kontribusi. Kamu bisa membantu lewat fitur baru, perbaikan bug, penambahan atau perbaikan bahasa, dokumentasi, pengujian di Intel dan Apple Silicon, masukan UI/UX, aksesibilitas, performa, maupun keamanan.
+
+Kontribusi kecil seperti typo dan perbaikan wording boleh langsung dikirim lewat pull request. Untuk fitur besar atau bahasa baru, buka issue dulu supaya arahnya bisa didiskusikan bersama. Baca [panduan kontribusi](./CONTRIBUTING.md) untuk cara melaporkan bug, mengusulkan fitur dan bahasa, menyiapkan lingkungan pengembangan, serta ketentuan lisensi MIT untuk kontribusi.
+
 ## 📄 Lisensi & Kredit
 
 - **My Mole** (GUI wrapper): [MIT License](./LICENSE) — oleh **[@mteguhfh](https://github.com/mteguhfh)**

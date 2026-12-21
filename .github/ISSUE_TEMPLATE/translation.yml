@@ -1,0 +1,41 @@
+name: Translation
+description: Usulkan bahasa baru atau perbaikan terjemahan
+title: "[Translation]: "
+labels: ["translation"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Bahasa
+      placeholder: Contoh English, Bahasa Indonesia, 日本語, atau Español
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Jenis kontribusi
+      options:
+        - Bahasa baru
+        - Perbaikan terjemahan
+        - Perbaikan wording
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Ruang lingkup
+      description: Bagian antarmuka atau dokumentasi mana yang ingin kamu terjemahkan atau perbaiki?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Contoh wording
+      description: Bila ada, tuliskan teks saat ini dan usulan terjemahan yang lebih natural.
+  - type: checkboxes
+    id: readiness
+    attributes:
+      label: Kesiapan
+      options:
+        - label: Saya bersedia membantu membuat atau meninjau pull request terjemahannya.
+        - label: Saya hanya ingin mengusulkan bahasa atau wording ini.
