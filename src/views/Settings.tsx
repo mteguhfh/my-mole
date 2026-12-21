@@ -209,8 +209,8 @@ export default function Settings({ active, moInfo, onRefreshMoInfo }: Props) {
           </div>
           {moInfo && !moInfo.available && (
             <p className="err tiny">
-              Pastikan CLI <code>mo</code> tersedia di <code>~/.local/bin/mo</code> atau{" "}
-              <code>~/Projects/mole/mole</code>.
+              Pastikan CLI <code>mo</code> terpasang lewat Homebrew atau tersedia di{" "}
+              <code>~/.local/bin/mo</code>.
             </p>
           )}
         </div>
