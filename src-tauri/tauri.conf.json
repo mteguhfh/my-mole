@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "My Mole",
+  "version": "0.1.0",
+  "identifier": "com.mteguhfh.mymole",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl && mkdir -p src-tauri/resources && cp src-tauri/target/release/smc-ctl src-tauri/resources/smc-ctl && npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "My Mole",
+        "width": 1040,
+        "height": 700,
+        "minWidth": 760,
+        "minHeight": 480,
+        "titleBarStyle": "Transparent",
+        "hiddenTitle": true
+      },
+      {
+        "label": "hud",
+        "title": "My Mole HUD",
+        "url": "index.html?hud=1",
+        "width": 320,
+        "height": 640,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "focus": true,
+        "visibleOnAllWorkspaces": true,
+        "acceptFirstMouse": true
+      }
+    ],
+    "security": {
+      "csp": null
+    },
+    "macOSPrivateApi": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "14.0"
+    },
+    "resources": {
+      "resources/smc-ctl": "smc-ctl"
+    }
+  }
+}
