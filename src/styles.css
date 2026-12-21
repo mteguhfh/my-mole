@@ -1609,10 +1609,112 @@ button.btn-accent:hover:not(:disabled) {
   .cockpit-top,
   .cockpit-bottom,
   .perf-layout,
-  .sensor-charts-grid {
+  .sensor-charts-grid,
+  .sysinfo-layout {
     grid-template-columns: 1fr;
   }
-  .perf-rail {
+  .perf-rail,
+  .sysinfo-rail {
     position: static;
   }
+}
+
+/* === v1.2.0 System Tools (Startup Apps, Port Killer, Info Sistem) === */
+
+.startup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) 74px 124px auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.startup-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.startup-item:last-child {
+  border-bottom: 0;
+}
+
+.startup-item:hover {
+  background: var(--panel-alt);
+}
+
+.port-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1.4fr) 118px 102px auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.port-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.port-item:last-child {
+  border-bottom: 0;
+}
+
+.port-item:hover {
+  background: var(--panel-alt);
+}
+
+.port-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sysinfo-layout {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.sysinfo-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+}
+
+.sysinfo-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.sysinfo-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 230px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  align-items: baseline;
+}
+
+.sysinfo-row:nth-child(even) {
+  background: var(--panel-alt);
+}
+
+.sysinfo-row:last-child {
+  border-bottom: 0;
+}
+
+.sysinfo-val {
+  word-break: break-word;
 }

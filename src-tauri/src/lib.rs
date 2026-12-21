@@ -12,6 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 mod monitor;
 mod screen_clean;
 pub mod smc_raw;
+mod sys_tools;
 mod tools;
 mod tray;
 
@@ -554,7 +555,7 @@ fn build_app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let about = AboutMetadataBuilder::new()
         .name(Some("My Mole"))
         .short_version(Some(app.package_info().version.to_string()))
-        .version(Some("2"))
+        .version(Some("3"))
         .credits(Some(
             "by mteguhfh\ngithub.com/mteguhfh/my-mole\n\nAlternative open-source macOS GUI for Mole (tw93/Mole)",
         ))
@@ -643,7 +644,12 @@ pub fn run() {
             tools::caffeinate_status,
             tools::caffeinate_start,
             tools::caffeinate_stop,
-            tools::quick_action
+            tools::quick_action,
+            sys_tools::list_startup_items,
+            sys_tools::toggle_startup_item,
+            sys_tools::list_listening_ports,
+            sys_tools::kill_port_process,
+            sys_tools::fetch_system_info
         ])
         .setup(move |app| {
             let menu = build_app_menu(app.handle())?;

@@ -1,0 +1,91 @@
+name: Release macOS Universal
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag rilis (contoh: v1.2.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Setup Rust toolchain (universal)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build universal smc-ctl helper
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target aarch64-apple-darwin
+          cargo build --manifest-path src-tauri/Cargo.toml --release --bin smc-ctl --target x86_64-apple-darwin
+          mkdir -p src-tauri/resources
+          lipo -create \
+            src-tauri/target/aarch64-apple-darwin/release/smc-ctl \
+            src-tauri/target/x86_64-apple-darwin/release/smc-ctl \
+            -output src-tauri/resources/smc-ctl
+          chmod +x src-tauri/resources/smc-ctl
+          file src-tauri/resources/smc-ctl
+
+      - name: Build universal My Mole (.app & .dmg)
+        run: |
+          npx tauri build \
+            --target universal-apple-darwin \
+            --bundles app,dmg \
+            --config '{"build":{"beforeBuildCommand":"npm run build"}}'
+
+      - name: Prepare release artifacts
+        id: artifacts
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          OUT_DIR="release-assets"
+          mkdir -p "$OUT_DIR"
+
+          APP_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos/My Mole.app"
+          DMG_SRC=$(ls src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg | head -n 1)
+
+          cp "$DMG_SRC" "$OUT_DIR/My-Mole-${VERSION}-universal.dmg"
+          (cd "$(dirname "$APP_DIR")" && ditto -c -k --sequesterRsrc --keepParent "My Mole.app" "$GITHUB_WORKSPACE/$OUT_DIR/My-Mole-${VERSION}-universal.app.zip")
+          ls -lh "$OUT_DIR"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.artifacts.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "My Mole $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" release-assets/* --clobber

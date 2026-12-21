@@ -3,7 +3,7 @@
   <h1>My Mole</h1>
   <p><strong>Antarmuka desktop macOS open-source yang modern, ringan, dan intuitif untuk <a href="https://github.com/tw93/Mole">Mole</a> CLI.</strong></p>
   <p>
-    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.1.0-5eead4?style=flat-square&logo=github" alt="Release v1.1.0" /></a>
+    <a href="https://github.com/mteguhfh/my-mole/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-5eead4?style=flat-square&logo=github" alt="Release v1.2.0" /></a>
     <img src="https://img.shields.io/badge/macOS-14%2B-12151a?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
     <img src="https://img.shields.io/badge/built%20with-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-38bdf8?style=flat-square" alt="Tauri 2 · Rust · React" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-4ade80?style=flat-square" alt="MIT License" /></a>
@@ -26,7 +26,7 @@
 
 ## ✨ Tampilan Antarmuka
 
-Jelajahi tampilan **My Mole v1.1.0** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, dan **kustomisasi metrik Menu Bar**.
+Jelajahi tampilan **My Mole v1.2.0** — lengkap dengan **Cockpit Ringkasan**, **Master–Detail Performa**, **kontrol kipas manual LED**, **13+ sensor suhu AppleSMC**, **Startup Apps**, **Port Killer**, **Info Sistem**, dan **kustomisasi metrik Menu Bar**.
 
 <table>
   <tr>
@@ -74,7 +74,7 @@ Jelajahi tampilan **My Mole v1.1.0** — lengkap dengan **Cockpit Ringkasan**, *
 | **Optimize** | `mo optimize` (PTY) | Segarkan cache sistem dan jalankan perawatan macOS |
 | **Purge** | `mo purge` (PTY) | Bersihkan artefak proyek lama (`node_modules`, build output) |
 | **Installer** | `mo installer` (PTY) | Cari dan bersihkan file installer `.dmg`, `.pkg`, dan `.iso` |
-| **Tools** | Native macOS + `caffeinate` | **Mode Bersih Layar & Keyboard** (layar hitam penuh + `CGEventTap` input lock, tahan `Esc` 2 detik untuk keluar), **Keep Awake** (`caffeinate -di` dengan timer), dan **Quick Actions** (Flush DNS, Restart Finder/Dock, Empty Trash) |
+| **Tools** | Native macOS + `launchctl` + `lsof` + `system_profiler` | 4 sub-tab: **Utilitas** (Mode Bersih Layar & Keyboard + `caffeinate` + Quick Actions), **Startup Apps / LaunchAgents** (kelola `~/Library/LaunchAgents`), **Port Killer** (pantau TCP LISTEN & `SIGTERM`/`SIGKILL`), dan **Info Sistem** (8 kategori hardware/OS lengkap) |
 | **History** | `mo history --json` | Ringkasan total ruang yang dibersihkan, filter sesi, badge status, dan akses langsung ke `operations.log` / `deletions.log` |
 | **Pengaturan** | Native + `mo` CLI | Info versi/arsitektur CLI dinamis, status Touch ID `sudo`, tema Gelap/Terang/Sistem, kustomisasi metrik Menu Bar (CPU %, RAM %, Suhu CPU, Suhu GPU), tombol **Cek Pembaruan** GitHub Releases, dan terminal utilitas interaktif |
 
@@ -104,7 +104,9 @@ Menutup jendela utama akan menyembunyikan **My Mole** ke menu bar. Klik kanan ik
 - Binary CLI `mo` lokal di `~/.local/bin/mo` (atau `~/Projects/mole/mole`) dari [mteguhfh/Mole](https://github.com/mteguhfh/Mole) atau [tw93/Mole](https://github.com/tw93/Mole)
 - **Node.js 18+** dan **Rust toolchain** (jika membangun dari source)
 
-## 📦 Build & Install
+## 📦 Download & Install
+
+Unduh **`.dmg` Universal macOS** (mendukung Intel & Apple Silicon) yang dibangun otomatis oleh GitHub Actions di halaman [Releases](https://github.com/mteguhfh/my-mole/releases/latest), atau build langsung dari source:
 
 ```sh
 git clone https://github.com/mteguhfh/my-mole.git

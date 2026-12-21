@@ -100,6 +100,59 @@ export const stopCaffeinate = () => invoke<CaffeinateStatus>("caffeinate_stop");
 export const runQuickAction = (action: QuickActionId) =>
   invoke<string>("quick_action", { action });
 
+export type StartupItem = {
+  label: string;
+  path: string;
+  scope: "user" | "global" | "daemon" | string;
+  program: string;
+  run_at_load: boolean;
+  keep_alive: boolean;
+  disabled: boolean;
+  running_pid: number | null;
+};
+
+export type ListeningPort = {
+  pid: number;
+  process: string;
+  user: string;
+  protocol: string;
+  address: string;
+  port: number;
+  ip_versions: string[];
+};
+
+export type SystemInfoCategory =
+  | "hardware"
+  | "displays"
+  | "memory"
+  | "storage"
+  | "network"
+  | "power"
+  | "audio"
+  | "bluetooth";
+
+export type SystemInfoSection = {
+  title: string;
+  rows: [string, string][];
+};
+
+export type SystemInfoPayload = {
+  category: string;
+  sections: SystemInfoSection[];
+  raw_text: string;
+};
+
+export const listStartupItems = () => invoke<StartupItem[]>("list_startup_items");
+export const toggleStartupItem = (label: string, path: string, enable: boolean) =>
+  invoke<string>("toggle_startup_item", { label, path, enable });
+
+export const listListeningPorts = () => invoke<ListeningPort[]>("list_listening_ports");
+export const killPortProcess = (pid: number, force: boolean) =>
+  invoke<string>("kill_port_process", { pid, force });
+
+export const fetchSystemInfo = (category: SystemInfoCategory) =>
+  invoke<SystemInfoPayload>("fetch_system_info", { category });
+
 export type ThemeMode = "dark" | "light" | "system";
 
 export const applyTheme = (mode: ThemeMode) => {
