@@ -1,0 +1,33 @@
+name: Feature request
+description: Usulkan fitur atau penyempurnaan untuk My Mole
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah atau kebutuhan
+      description: Ceritakan kendala yang kamu alami atau kebutuhan yang belum terpenuhi.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solusi yang diusulkan
+      description: Gambarkan fitur atau perubahan yang kamu bayangkan.
+    validations:
+      required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Siapa yang akan terbantu
+      placeholder: Contoh pengguna Ventura, pengguna Intel, atau pengguna menu bar HUD
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatif yang sudah dipertimbangkan
+  - type: textarea
+    id: additional
+    attributes:
+      label: Informasi tambahan
+      description: Mockup, contoh dari aplikasi lain, atau konteks lain yang membantu.

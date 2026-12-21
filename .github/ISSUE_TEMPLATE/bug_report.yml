@@ -1,0 +1,57 @@
+name: Bug report
+description: Laporkan error, crash, atau perilaku My Mole yang tidak sesuai
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah membantu menemukan masalah ini. Tolong hapus informasi pribadi, token, kata sandi, dan kunci API dari screenshot atau log sebelum dikirim.
+  - type: input
+    id: app-version
+    attributes:
+      label: Versi My Mole
+      placeholder: Contoh 1.2.1
+    validations:
+      required: true
+  - type: input
+    id: mac-model
+    attributes:
+      label: Model Mac dan chip
+      placeholder: Contoh MacBook Air 2020 Intel atau MacBook Pro M1
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: Versi macOS
+      placeholder: Contoh macOS Ventura 13.7.2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah untuk mengulang masalah
+      placeholder: |
+        1. Buka My Mole
+        2. Klik ...
+        3. Lihat error ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Hasil yang sebenarnya terjadi
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot, rekaman, atau log
+      description: Lampirkan bukti yang relevan dan pastikan tidak ada informasi pribadi atau kredensial.
