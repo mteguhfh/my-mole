@@ -8,6 +8,7 @@
     <img src="https://img.shields.io/badge/built%20with-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-38bdf8?style=flat-square" alt="Tauri 2 · Rust · React" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-4ade80?style=flat-square" alt="MIT License" /></a>
     <a href="https://mteguhfh.github.io/my-mole/"><img src="https://img.shields.io/badge/showcase-GitHub%20Pages-c084fc?style=flat-square" alt="GitHub Pages" /></a>
+    <a href="https://www.patreon.com/cw/waladhoolin"><img src="https://img.shields.io/badge/Patreon-support-f96854?style=flat-square&logo=patreon&logoColor=white" alt="Support on Patreon" /></a>
   </p>
   <p>
     <a href="https://mteguhfh.github.io/my-mole/"><strong>🌐 Landing Page & Showcase Interaktif</strong></a> ·
@@ -136,6 +137,10 @@ npm run tauri dev
 My Mole adalah proyek open-source dan kami sangat terbuka untuk kontribusi. Kamu bisa membantu lewat fitur baru, perbaikan bug, penambahan atau perbaikan bahasa, dokumentasi, pengujian di Intel dan Apple Silicon, masukan UI/UX, aksesibilitas, performa, maupun keamanan.
 
 Kontribusi kecil seperti typo dan perbaikan wording boleh langsung dikirim lewat pull request. Untuk fitur besar atau bahasa baru, buka issue dulu supaya arahnya bisa didiskusikan bersama. Baca [panduan kontribusi](./CONTRIBUTING.md) untuk cara melaporkan bug, mengusulkan fitur dan bahasa, menyiapkan lingkungan pengembangan, serta ketentuan lisensi MIT untuk kontribusi.
+
+## ☕ Dukung Proyek
+
+My Mole gratis dan open-source. Kalau proyek ini bermanfaat buat kamu, kamu bisa mendukung pengembangannya lewat [Patreon](https://www.patreon.com/cw/waladhoolin).
 
 ## 📄 Lisensi & Kredit
 
